@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Result System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+        }
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .form-section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            width: 150px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .delete-btn {
+            background-color: #f44336;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Student Result Management System</h1>
+
+    <!-- Add Student Form -->
+    <div class="form-section">
+        <h2>Add Student</h2>
+        <input type="text" id="name" placeholder="Student Name">
+        <input type="text" id="subject" placeholder="Subject">
+        <input type="number" id="marks" placeholder="Marks">
+        <input type="text" id="grade" placeholder="Grade">
+        <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <!-- Students Table -->
+    <h2>All Students</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Grade</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable">
+        </tbody>
+    </table>
+
+    <script>
+        // Load all students
+        function loadStudents() {
+            fetch('http://localhost:8080/students')
+                .then(response => response.json())
+                .then(data => {
+                    let table = document.getElementById('studentTable');
+                    table.innerHTML = '';
+                    data.forEach(student => {
+                        table.innerHTML += `
+                            <tr>
+                                <td>${student.id}</td>
+                                <td>${student.student_name}</td>
+                                <td>${student.subject}</td>
+                                <td>${student.marks}</td>
+                                <td>${student.grade}</td>
+                                <td>
+                                    <button class="delete-btn" 
+                                    onclick="deleteStudent(${student.id})">
+                                    Delete</button>
+                                </td>
+                            </tr>`;
+                    });
+                });
+        }
+
+        // Add student
+        function addStudent() {
+            let student = {
+                student_name: document.getElementById('name').value,
+                subject: document.getElementById('subject').value,
+                marks: document.getElementById('marks').value,
+                grade: document.getElementById('grade').value
+            };
+            fetch('http://localhost:8080/students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(student)
+            }).then(() => loadStudents());
+        }
+
+        // Delete student
+        function deleteStudent(id) {
+            fetch(`http://localhost:8080/students/${id}`, {
+                method: 'DELETE'
+            }).then(() => loadStudents());
+        }
+
+        // Load students on page load
+        loadStudents();
+    </script>
+
+</body>
+</html>
+```
+
